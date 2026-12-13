@@ -1,0 +1,214 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'resumeText', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'resumeText',
+          'age',
+          'qualification',
+          'experience',
+          'studentStatus',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() <= 200
+        && data.resumeText is string
+        && data.resumeText.size() <= 20000
+        && (!('age' in data) || (data.age is int && data.age >= 13 && data.age <= 100))
+        && (!('qualification' in data) || (data.qualification is string && data.qualification.size() <= 120))
+        && (!('experience' in data) || (data.experience is string && data.experience.size() <= 80))
+        && (!('studentStatus' in data) || (data.studentStatus is string && data.studentStatus.size() <= 60))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssessment(data, userId, assessmentId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'jobTitle',
+          'companyName',
+          'jobDescription',
+          'resumeSnapshot',
+          'oaScore',
+          'baseMatchScore',
+          'currentMatchScore',
+          'summary',
+          'skills',
+          'improvements',
+          'roadmap',
+          'completedTaskIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'jobTitle',
+          'companyName',
+          'jobDescription',
+          'resumeSnapshot',
+          'timeCommitmentWeeks',
+          'hoursPerDay',
+          'oaScore',
+          'baseMatchScore',
+          'currentMatchScore',
+          'summary',
+          'skills',
+          'improvements',
+          'roadmap',
+          'weeklyPlan',
+          'proofTask',
+          'retestHistory',
+          'completedTaskIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == assessmentId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.jobTitle is string
+        && data.jobTitle.size() >= 1
+        && data.jobTitle.size() <= 160
+        && data.companyName is string
+        && data.companyName.size() <= 120
+        && data.jobDescription is string
+        && data.jobDescription.size() <= 15000
+        && data.resumeSnapshot is string
+        && data.resumeSnapshot.size() <= 20000
+        && (!('timeCommitmentWeeks' in data) || (data.timeCommitmentWeeks is int && data.timeCommitmentWeeks >= 1 && data.timeCommitmentWeeks <= 52))
+        && (!('hoursPerDay' in data) || ((data.hoursPerDay is int || data.hoursPerDay is float) && data.hoursPerDay >= 0.5 && data.hoursPerDay <= 16))
+        && data.oaScore is int && data.oaScore >= 0 && data.oaScore <= 100
+        && data.baseMatchScore is int && data.baseMatchScore >= 0 && data.baseMatchScore <= 100
+        && data.currentMatchScore is int && data.currentMatchScore >= 0 && data.currentMatchScore <= 100
+        && data.summary is string && data.summary.size() <= 2500
+        && data.skills is list && data.skills.size() <= 25
+        && (data.skills.size() == 0 || data.skills[0] is map)
+        && data.improvements is list && data.improvements.size() <= 20
+        && (data.improvements.size() == 0 || data.improvements[0] is string)
+        && data.roadmap is list && data.roadmap.size() <= 30
+        && (data.roadmap.size() == 0 || data.roadmap[0] is map)
+        && (!('weeklyPlan' in data) || (data.weeklyPlan is list && data.weeklyPlan.size() <= 24 && (data.weeklyPlan.size() == 0 || data.weeklyPlan[0] is map)))
+        && (!('proofTask' in data) || (data.proofTask is map))
+        && (!('retestHistory' in data) || (data.retestHistory is list && data.retestHistory.size() <= 25 && (data.retestHistory.size() == 0 || data.retestHistory[0] is map)))
+        && data.completedTaskIds is list && data.completedTaskIds.size() <= 60
+        && (data.completedTaskIds.size() == 0 || data.completedTaskIds[0] is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'resumeText',
+          'age',
+          'qualification',
+          'experience',
+          'studentStatus',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /assessments/{assessmentId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(assessmentId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(assessmentId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidAssessment(incoming(), userId, assessmentId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(assessmentId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidAssessment(incoming(), userId, assessmentId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'completedTaskIds',
+              'currentMatchScore',
+              'timeCommitmentWeeks',
+              'hoursPerDay',
+              'weeklyPlan',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'oaScore',
+              'baseMatchScore',
+              'currentMatchScore',
+              'summary',
+              'skills',
+              'improvements',
+              'roadmap',
+              'weeklyPlan',
+              'proofTask',
+              'retestHistory',
+              'completedTaskIds',
+              'updatedAt'
+            ])
+          );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(assessmentId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "EB Garamond", Georgia, serif;
+}
+
+.font-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    font-family: var(--font-sans);
+    background-color: #121212;
+    color: #F5F3EE;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    font-style: italic;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+  }
+}
+
+.font-kodexs-wordmark {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+}
+
+.tactile-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tactile-btn:focus-visible,
+.dino-btn-trigger:focus-visible {
+  outline: 2px solid #D4FF33;
+  outline-offset: 2px;
+}
+
+.tactile-btn .tactile-sheen {
+  transform: translateX(-140%) skewX(-20deg);
+}
+
+.tactile-btn:hover .tactile-sheen {
+  animation: btn-sheen 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.colorful-card-hover {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.colorful-card-hover:hover {
+  transform: translateY(-2px);
+}
+
+.spectrum-border-hover {
+  position: relative;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spectrum-border-hover:hover {
+  transform: translateY(-2px);
+  border-color: #FF5D22;
+  box-shadow: 0 10px 28px -10px rgba(255, 93, 34, 0.32),
+    0 0 0 1px rgba(212, 255, 51, 0.18);
+}
+
+@keyframes dino-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes dino-leg-a {
+  0%, 49% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+  50%, 100% {
+    opacity: 0.25;
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes dino-leg-b {
+  0%, 49% {
+    opacity: 0.25;
+    transform: translateY(-1.5px);
+  }
+  50%, 100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes dino-dust {
+  0% {
+    opacity: 0.9;
+    transform: translateX(0px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.5);
+  }
+}
+
+@keyframes btn-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes scan-beam {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(86px);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes dino-jump {
+  0%, 72%, 100% {
+    transform: translateY(0px);
+  }
+  84% {
+    transform: translateY(-14px);
+  }
+}
+
+.dino-sprite-bob {
+  animation: dino-bob 0.48s steps(2, end) infinite;
+}
+
+.dino-leg-front {
+  animation: dino-leg-a 0.48s steps(1, end) infinite;
+}
+
+.dino-leg-back {
+  animation: dino-leg-b 0.48s steps(1, end) infinite;
+}
+
+.dino-dust-puff {
+  animation: dino-dust 0.55s linear infinite;
+}
+
+.dino-btn-trigger:hover .dino-sprite-bob {
+  animation-duration: 0.22s;
+}
+
+.dino-btn-trigger:hover .dino-leg-front,
+.dino-btn-trigger:hover .dino-leg-back {
+  animation-duration: 0.22s;
+}
+
+.dino-btn-trigger:hover .dino-dust-puff {
+  animation-duration: 0.28s;
+}
+
+.dino-btn-trigger .dino-sheen {
+  transform: translateX(-140%) skewX(-20deg);
+}
+
+.dino-btn-trigger:hover .dino-sheen {
+  animation: btn-sheen 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-scan-beam {
+  animation: scan-beam 2.8s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 3.2s ease-in-out infinite;
+}
+
+.animate-dino-jump {
+  animation: dino-jump 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colorful-card-hover:hover,
+  .spectrum-border-hover:hover {
+    transform: none;
+  }
+  .dino-sprite-bob,
+  .dino-leg-front,
+  .dino-leg-back,
+  .dino-dust-puff,
+  .dino-btn-trigger:hover .dino-sheen,
+  .animate-scan-beam,
+  .animate-float-slow,
+  .animate-dino-jump {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body,
+  .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+}

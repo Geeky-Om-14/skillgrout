@@ -1,0 +1,8 @@
+{
+  "name": "SkillGrout",
+  "description": "Career GPS platform that tests students with diagnostic quizzes and timed proof tasks, ranks skill gaps by importance, and builds adaptive week-by-week roadmaps that recalibrate after every retest.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile and resume snapshot",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "resumeText": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "age": {
+          "type": "integer"
+        },
+        "qualification": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "experience": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "studentStatus": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "resumeText", "createdAt", "updatedAt"]
+    },
+    "AssessmentRecord": {
+      "title": "AssessmentRecord",
+      "description": "Verified quiz + practical proof task assessment, ranked skill gaps, adaptive weekly Career GPS roadmap, and retest history",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jobTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "jobDescription": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "resumeSnapshot": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "timeCommitmentWeeks": {
+          "type": "integer"
+        },
+        "hoursPerDay": {
+          "type": "number"
+        },
+        "oaScore": {
+          "type": "integer"
+        },
+        "baseMatchScore": {
+          "type": "integer"
+        },
+        "currentMatchScore": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "skills": {
+          "type": "array"
+        },
+        "improvements": {
+          "type": "array"
+        },
+        "roadmap": {
+          "type": "array"
+        },
+        "weeklyPlan": {
+          "type": "array"
+        },
+        "proofTask": {
+          "type": "object"
+        },
+        "retestHistory": {
+          "type": "array"
+        },
+        "completedTaskIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "jobTitle",
+        "companyName",
+        "jobDescription",
+        "resumeSnapshot",
+        "oaScore",
+        "baseMatchScore",
+        "currentMatchScore",
+        "summary",
+        "skills",
+        "improvements",
+        "roadmap",
+        "completedTaskIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile document"
+    },
+    "/users/{userId}/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/AssessmentRecord" },
+      "description": "User-owned SkillGrout assessment, Career GPS weekly plan, and retest history"
+    }
+  }
+}
